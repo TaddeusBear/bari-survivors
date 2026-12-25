@@ -80,8 +80,8 @@
       <button class="big" id="startBtn">Press to start</button>
       <div class="title-rules">
         Bari, mattina della Vigilia: dal punto <b>A</b> (periferia) al punto <b>B</b> (Bari Vecchia), con tutta la città che ti viene addosso.<br>
-        🚶 <b>Muoviti</b> con WASD, frecce o il dito. Le armi sparano da sole · 🫒 raccogli le <b>olive</b> per salire di livello<br>
-        🚦 <b>Mungivacca:</b> quartiere inventato, mappa aperta; la gente è lenta e ai semafori si ferma col rosso e col giallo. Rompi i lampioni e cerca gli oggetti speciali nelle quattro direzioni · 🏙️ <b>Centro:</b> le regole diventano un'opinione · 👵 <b>Bari Vecchia:</b> le nonne ignorano tutto. Anche te.<br><span style="opacity:.65;font-size:.85em">versione 1.6 · Lou Cacatone · Mungivacca inventata · musica Amiga 1200</span>
+        🚶 <b>Muoviti</b> con WASD, frecce o il dito. Le armi sparano da sole · 🫒 raccogli i <b>panzerotti</b> per salire di livello e spara <b>olive</b><br>
+        🚦 <b>Mungivacca:</b> quartiere inventato, mappa aperta; la gente è lenta e ai semafori si ferma col rosso e col giallo. Rompi i lampioni e cerca gli oggetti speciali nelle quattro direzioni · 🏙️ <b>Centro:</b> le regole diventano un'opinione · 👵 <b>Bari Vecchia:</b> le nonne ignorano tutto. Anche te.<br><span style="opacity:.65;font-size:.85em">versione 1.7 · Lou Cacatone · Mungivacca inventata · musica Amiga 1200</span>
       </div>
     </div>
   </div>
@@ -94,7 +94,7 @@
         <button class="choice" id="louBtn" style="border-color:#f2c14e">
           <canvas id="louPreview" width="140" height="150" style="width:110px;height:118px"></canvas>
           <b>Lou Cacatone</b>
-          <small>Il primo. Catena d'oro, occhiali da sole e panzerotti.<br>❤️ 120 · ⚔️ danno 14 · 👟 velocità normale</small>
+          <small>Il primo. Catena d'oro, occhiali da sole e olive da sparare.<br>❤️ 120 · ⚔️ danno 14 · 👟 velocità normale</small>
         </button>
         <button class="choice" disabled style="opacity:.45;cursor:not-allowed">
           <span class="ico">🔒</span><b>???</b><small>Si sblocca giocando… forse.</small>
@@ -358,7 +358,7 @@ function drawSprite(name, x, y, height, face, bob) {
 // ===== Mungivacca: mappa inventata ispirata al quartiere, stile Mad Forest =====
 // Aperta, infinita, pochi ostacoli. Niente case o strade vere.
 const MAP_START = { x: 0, y: 0 };
-const BLOCK = 640; // isolato tipo: viali incrociati e blocchi di quartiere
+const BLOCK = 920; // isolato tipo: viali incrociati e blocchi di quartiere
 function hash2(x, y) {
   let h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return h - Math.floor(h);
@@ -384,8 +384,10 @@ function drawTrafficLight(x, y, state) {
 }
 // Ostacoli del blocco (case, alberi): pochi, come vuole la prima mappa.
 function blockObstacles(bx, by) {
+  if (hash2(bx * 3 + 11, by * 7 + 5) < 0.16)
+    return [{ x: bx * BLOCK + BLOCK / 2, y: by * BLOCK + BLOCK / 2, r: 120 }];
   const type = Math.floor(hash2(bx, by) * 6);
-  const ox = bx * BLOCK + 90, oy = by * BLOCK + 90, size = BLOCK - 180;
+  const ox = bx * BLOCK + 120, oy = by * BLOCK + 120, size = BLOCK - 240;
   if (type === 0) return [{ x: ox + size / 2, y: oy + 70, r: 58 }, { x: ox + size / 2, y: oy + size - 70, r: 58 }];
   if (type === 1) return [{ x: ox + 80, y: oy + 80, r: 26 }, { x: ox + size - 80, y: oy + 110, r: 26 }, { x: ox + size / 2, y: oy + size - 90, r: 30 }];
   if (type === 3) return [{ x: ox + size / 2, y: oy + size / 2, r: 44 }];
@@ -401,6 +403,70 @@ function collideObstacles(ent) {
       if (d > 0 && d < min) { ent.x = o.x + dx / d * min; ent.y = o.y + 14 + dy / d * min; }
     }
 }
+function drawLandmark(kind, ox, oy, size) {
+  const cx = ox + size / 2, cy = oy + size / 2;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const label = t => { ctx.font = "800 21px sans-serif"; ctx.fillStyle = "#f5ead6";
+    ctx.shadowColor = "rgba(0,0,0,.8)"; ctx.shadowBlur = 6; ctx.fillText(t, cx, oy + size - 26); ctx.shadowBlur = 0; };
+  if (kind === 0) { // stadio astronave
+    ctx.beginPath(); ctx.ellipse(cx, cy, 250, 150, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#cfd4d8"; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx, cy, 250, 150, 0, Math.PI, Math.PI * 2);
+    ctx.fillStyle = "#9aa4ac"; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx, cy + 6, 168, 92, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#3d6b3a"; ctx.fill();
+    ctx.strokeStyle = "rgba(245,234,214,.85)"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(cx, cy + 6, 60, 34, 0, 0, Math.PI * 2); ctx.stroke();
+    label("STADIO");
+  } else if (kind === 1) { // basilica bianca con due torri
+    ctx.fillStyle = "#e8e0cc"; ctx.fillRect(cx - 150, cy - 60, 300, 190);
+    ctx.fillStyle = "#cbbfa4"; ctx.fillRect(cx - 150, cy - 60, 300, 26);
+    for (const tx of [cx - 190, cx + 130]) {
+      ctx.fillStyle = "#e8e0cc"; ctx.fillRect(tx, cy - 190, 60, 320);
+      ctx.fillStyle = "#8a5a44"; ctx.beginPath();
+      ctx.moveTo(tx - 8, cy - 190); ctx.lineTo(tx + 30, cy - 258); ctx.lineTo(tx + 68, cy - 190); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#31517a"; ctx.fillRect(tx + 18, cy - 160, 24, 54);
+    }
+    ctx.beginPath(); ctx.arc(cx, cy + 30, 44, Math.PI, 0); ctx.fillStyle = "#31517a"; ctx.fill();
+    ctx.fillStyle = "#5a4632"; ctx.fillRect(cx - 30, cy + 62, 60, 68);
+    label("BASILICA");
+  } else if (kind === 2) { // teatro con cupola
+    ctx.fillStyle = "#d8c4a0"; ctx.fillRect(cx - 190, cy - 30, 380, 170);
+    ctx.fillStyle = "#a0522d"; ctx.beginPath(); ctx.arc(cx, cy - 30, 110, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = "#f2c14e"; ctx.beginPath(); ctx.arc(cx, cy - 152, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#5a4632";
+    for (let k = 0; k < 5; k++) ctx.fillRect(cx - 150 + k * 68, cy + 30, 34, 76);
+    label("TEATRO");
+  } else if (kind === 3) { // mobilificio blu e giallo
+    ctx.fillStyle = "#17457e"; ctx.fillRect(cx - 240, cy - 130, 480, 260);
+    ctx.fillStyle = "#f2c14e"; ctx.fillRect(cx - 240, cy - 130, 480, 54);
+    ctx.font = "900 44px sans-serif"; ctx.fillStyle = "#17457e";
+    ctx.fillText("MOBILI", cx, cy - 102);
+    ctx.fillStyle = "rgba(160,210,235,.75)";
+    for (let k = 0; k < 6; k++) ctx.fillRect(cx - 205 + k * 72, cy + 20, 52, 70);
+    label("MOBILIFICIO");
+  } else if (kind === 4) { // faro a strisce
+    for (let k = 0; k < 6; k++) {
+      ctx.fillStyle = k % 2 ? "#e8e0cc" : "#b03a30";
+      const w = 92 - k * 7;
+      ctx.fillRect(cx - w / 2, cy + 130 - k * 52, w, 52);
+    }
+    ctx.fillStyle = "#1c1c20"; ctx.fillRect(cx - 30, cy - 216, 60, 40);
+    ctx.beginPath(); ctx.arc(cx, cy - 196, 15, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffd98a"; ctx.shadowColor = "#f2c14e"; ctx.shadowBlur = 26; ctx.fill(); ctx.shadowBlur = 0;
+    label("FARO");
+  } else { // stazione con pensilina e treno
+    ctx.fillStyle = "#c9b083"; ctx.fillRect(cx - 210, cy - 150, 420, 130);
+    ctx.fillStyle = "#8a5a44"; ctx.fillRect(cx - 230, cy - 176, 460, 30);
+    ctx.fillStyle = "#31517a";
+    for (let k = 0; k < 5; k++) ctx.fillRect(cx - 170 + k * 76, cy - 112, 44, 62);
+    ctx.fillStyle = "#6e6257"; ctx.fillRect(cx - 260, cy + 30, 520, 90);
+    ctx.fillStyle = "#b03a30"; ctx.fillRect(cx - 230, cy + 44, 460, 52);
+    ctx.fillStyle = "rgba(200,230,245,.9)";
+    for (let k = 0; k < 8; k++) ctx.fillRect(cx - 205 + k * 54, cy + 56, 36, 26);
+    label("STAZIONE");
+  }
+}
 function drawMungivacca() {
   // Terra: erba secca e terra battuta del sud, a chiazze
   ctx.fillStyle = "#4a4a33"; ctx.fillRect(0, 0, W, H);
@@ -414,9 +480,17 @@ function drawMungivacca() {
   // Blocchi di quartiere inventati
   const bx0 = Math.floor((cam.x - W / 2) / BLOCK) - 1, by0 = Math.floor((cam.y - H / 2) / BLOCK) - 1;
   for (let bx = bx0; bx < bx0 + W / BLOCK + 3; bx++) for (let by = by0; by < by0 + H / BLOCK + 3; by++) {
-    const ox = bx * BLOCK + 90 - cam.x + W / 2, oy = by * BLOCK + 90 - cam.y + H / 2, size = BLOCK - 180;
+    const ox = bx * BLOCK + 120 - cam.x + W / 2, oy = by * BLOCK + 120 - cam.y + H / 2, size = BLOCK - 240;
     const type = Math.floor(hash2(bx, by) * 6);
-    if (type === 0) { // case basse color mattone
+    // Bordo netto dell'isolato: marciapiede e siepe
+    ctx.fillStyle = "rgba(141,133,120,.9)"; ctx.fillRect(ox - 26, oy - 26, size + 52, size + 52);
+    ctx.fillStyle = ["#55523a", "#4c5238", "#5a4f3a", "#4a4a3c", "#52503a", "#4e4c34"][type];
+    ctx.fillRect(ox - 14, oy - 14, size + 28, size + 28);
+    ctx.strokeStyle = "rgba(30,46,30,.85)"; ctx.lineWidth = 7;
+    ctx.strokeRect(ox - 14, oy - 14, size + 28, size + 28);
+    if (hash2(bx * 3 + 11, by * 7 + 5) < 0.16) {
+      drawLandmark(Math.floor(hash2(bx * 13, by * 17) * 6), ox, oy, size);
+    } else if (type === 0) { // case basse color mattone
       for (const hy of [oy + 16, oy + size - 124]) {
         ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fillRect(ox + 34, hy + 66, size - 60, 16);
         ctx.fillStyle = "#8a5a44"; ctx.fillRect(ox + 30, hy + 34, size - 60, 42);
@@ -475,7 +549,7 @@ function drawMungivacca() {
     }
   }
   // Viali inventati con marciapiedi, strisce e semafori agli incroci
-  const roadW = 150;
+  const roadW = 175;
   const ix0 = Math.floor((cam.x - W / 2) / BLOCK) - 1, iy0 = Math.floor((cam.y - H / 2) / BLOCK) - 1;
   for (let ix = ix0; ix < ix0 + W / BLOCK + 3; ix++) {
     const x = ix * BLOCK - cam.x + W / 2;
@@ -717,7 +791,7 @@ const POWERUPS = [
   { ico: "☕", name: "Caffè al volo", desc: "+18% velocità di sparo.", apply: p => p.fireRate *= 1.18 },
   { ico: "👟", name: "Scarpe comode", desc: "+12% velocità di movimento.", apply: p => p.speed *= 1.12 },
   { ico: "❤️", name: "Pranzo dalla nonna", desc: "+30 vita massima e ti curi di 30.", apply: p => { p.maxHp += 30; p.hp = Math.min(p.maxHp, p.hp + 30); } },
-  { ico: "🧲", name: "Calamita per olive", desc: "+70% raggio di raccolta.", apply: p => p.magnet *= 1.7 },
+  { ico: "🧲", name: "Calamita per panzerotti", desc: "+70% raggio di raccolta.", apply: p => p.magnet *= 1.7 },
   { ico: "🍟", name: "Sgagliozze orbitanti", desc: "+1 sgagliozza che ruota attorno a te e colpisce chi si avvicina.", apply: p => p.orbit += 1 },
   { ico: "🧥", name: "Cappotto pesante", desc: "Subisci 2 danni in meno da ogni colpo.", apply: p => p.armor += 2 },
   { ico: "🍊", name: "Spremuta d'arancia", desc: "Rigeneri 0,8 vita al secondo.", apply: p => p.regen += 0.8 }
@@ -828,7 +902,24 @@ function sfxReady(key, gapMs) {
   sfxLast[key] = now;
   return true;
 }
-function sfxShoot() { // il panzerotto che parte
+function sfxGameOver() { // melodia di sconfitta, lenta e spietata
+  ensureAudio(); if (!audioCtx) return;
+  const notes = [392, 370, 349, 311, 294, 262, 247, 196];
+  notes.forEach((f, i) => {
+    const t = audioCtx.currentTime + i * 0.34;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "square"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + (i === notes.length - 1 ? 1.4 : 0.32));
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + 1.5);
+    const b = audioCtx.createOscillator(), bg = audioCtx.createGain();
+    b.type = "triangle"; b.frequency.value = f / 2;
+    bg.gain.setValueAtTime(0.1, t);
+    bg.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+    b.connect(bg).connect(audioCtx.destination); b.start(t); b.stop(t + 0.4);
+  });
+}
+function sfxShoot() { // l'oliva che parte
   if (!sfxReady("shoot", 70)) return;
   const t = audioCtx.currentTime;
   tone(rand(820, 940), t, 0.09, "square", 0.16, sfxGain, 380);
@@ -887,8 +978,8 @@ function startGame() {
 
 function endGame(won) {
   state = "end";
-  stopMusic(); sfxEnd(won);
-  $("endTitle").textContent = won ? "🎄 Sei arrivato a Bari Vecchia!" : "💀 Travolto dalla folla";
+  stopMusic(); if (won) sfxEnd(true); else sfxGameOver();
+  $("endTitle").textContent = won ? "🎄 Sei arrivato a Bari Vecchia!" : "💀 Travolto dalla follia natalizia";
   const m = Math.floor(elapsed / 60), s = Math.floor(elapsed % 60);
   $("endText").textContent = won
     ? `Ce l'hai fatta in ${m}:${String(s).padStart(2, "0")}, con ${kills} baresi neutralizzati e livello ${player.level}. La Vigilia è salva. Per ora.`
@@ -1131,7 +1222,7 @@ function update(dt) {
           else if (roll < 0.75) { player.hp = Math.min(player.maxHp, player.hp + 18);
             floaters.push({ x: player.x, y: player.y - 34, text: "+18 🍕", color: "#9be15d", life: 1 }); }
           else { for (const g of gems) { g.x += (player.x - g.x) * .85; g.y += (player.y - g.y) * .85; }
-            floaters.push({ x: player.x, y: player.y - 34, text: "🧲 Olive a me!", color: "#f2c14e", life: 1 }); }
+            floaters.push({ x: player.x, y: player.y - 34, text: "🧲 Panzerotti a me!", color: "#f2c14e", life: 1 }); }
         }
         break;
       }
@@ -1161,7 +1252,7 @@ function update(dt) {
     }
   }
 
-  // Olive (XP)
+  // Panzerotti (XP)
   for (const g of gems) {
     const d = Math.hypot(player.x - g.x, player.y - g.y);
     if (d < player.magnet) { g.x += (player.x - g.x) * dt * 7; g.y += (player.y - g.y) * dt * 7; }
@@ -1194,7 +1285,10 @@ function damageEnemy(e, dmg) {
     kills++;
     sfxHit();
     burst(e.x, e.y, "#d64541", 12);
-    gems.push({ x: e.x + rand(-8, 8), y: e.y + rand(-8, 8), xp: e.xp, got: false });
+    if (Math.random() < 0.06) { // il Panzerotto della Maddalena!
+      gems.push({ x: e.x, y: e.y, xp: e.xp * 6 + 8, got: false, big: true });
+      floaters.push({ x: e.x, y: e.y - 40, text: "🥟 PANZEROTTO DELLA MADDALENA!", color: "#f2c14e", life: 1.4 });
+    } else gems.push({ x: e.x + rand(-8, 8), y: e.y + rand(-8, 8), xp: e.xp, got: false });
     if (Math.random() < 0.035) { // focaccia curativa
       player.hp = Math.min(player.maxHp, player.hp + 12);
       floaters.push({ x: player.x, y: player.y - 34, text: "+12 🍕", color: "#9be15d", life: 1 });
@@ -1257,13 +1351,21 @@ function draw() {
   const sx = x => x - cam.x + W / 2, sy = y => y - cam.y + H / 2;
   drawStageObjects(sx, sy);
 
-  // Olive
+  // Panzerotti a terra (XP); quello della Maddalena è gigante
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   for (const g of gems) {
-    ctx.beginPath(); ctx.arc(sx(g.x), sy(g.y), 6, 0, Math.PI * 2);
-    ctx.fillStyle = "#7ac74f"; ctx.fill();
-    ctx.beginPath(); ctx.arc(sx(g.x) - 2, sy(g.y) - 2, 2, 0, Math.PI * 2);
-    ctx.fillStyle = "#d8f0b0"; ctx.fill();
+    const gx = sx(g.x), gy = sy(g.y), r = g.big ? 26 : 10;
+    if (g.big) { ctx.beginPath(); ctx.arc(gx, gy, r + 10 + Math.sin((elapsed || 0) * 5) * 3, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(242,193,78,.3)"; ctx.fill(); }
+    ctx.save(); ctx.translate(gx, gy); ctx.rotate(-0.4);
+    ctx.beginPath(); ctx.arc(0, 0, r, Math.PI * 0.08, Math.PI * 0.92, true); ctx.closePath();
+    ctx.fillStyle = "#e8b45a"; ctx.fill();
+    ctx.strokeStyle = "#a8742c"; ctx.lineWidth = g.big ? 4 : 2; ctx.stroke();
+    ctx.fillStyle = "rgba(255,240,200,.75)";
+    ctx.beginPath(); ctx.arc(-r * .35, -r * .3, r * .22, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    if (g.big) { ctx.font = "800 13px sans-serif"; ctx.fillStyle = "#f2c14e";
+      ctx.fillText("MADDALENA", gx, gy + 40); }
   }
 
   // Nemici
@@ -1289,12 +1391,15 @@ function draw() {
     ctx.restore();
   }
 
-  // Proiettili (panzerotti)
+  // Proiettili (olive)
   for (const b of bullets) {
     ctx.save(); ctx.translate(sx(b.x), sy(b.y)); ctx.rotate(Math.atan2(b.vy, b.vx));
-    ctx.beginPath(); ctx.arc(0, 0, 8, Math.PI * 0.15, Math.PI * 0.85, true);
-    ctx.closePath(); ctx.fillStyle = "#e8b45a"; ctx.fill();
-    ctx.strokeStyle = "#a8742c"; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+    ctx.beginPath(); ctx.ellipse(0, 0, 9, 6.5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#5d7a2e"; ctx.fill();
+    ctx.strokeStyle = "#3d521e"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(-3, -2, 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = "#cfe39a"; ctx.fill();
+    ctx.restore();
   }
 
   // Giocatore
