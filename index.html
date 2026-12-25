@@ -81,7 +81,27 @@
       <div class="title-rules">
         Bari, mattina della Vigilia: dal punto <b>A</b> (periferia) al punto <b>B</b> (Bari Vecchia), con tutta la città che ti viene addosso.<br>
         🚶 <b>Muoviti</b> con WASD, frecce o il dito. Le armi sparano da sole · 🫒 raccogli le <b>olive</b> per salire di livello<br>
-        🚦 <b>Mungivacca:</b> quartiere inventato, mappa aperta; la gente è lenta e ai semafori si ferma col rosso e col giallo. Rompi i lampioni e cerca gli oggetti speciali nelle quattro direzioni · 🏙️ <b>Centro:</b> le regole diventano un'opinione · 👵 <b>Bari Vecchia:</b> le nonne ignorano tutto. Anche te.<br><span style="opacity:.65;font-size:.85em">versione 1.4 · Mungivacca inventata · musica Amiga 1200</span>
+        🚦 <b>Mungivacca:</b> quartiere inventato, mappa aperta; la gente è lenta e ai semafori si ferma col rosso e col giallo. Rompi i lampioni e cerca gli oggetti speciali nelle quattro direzioni · 🏙️ <b>Centro:</b> le regole diventano un'opinione · 👵 <b>Bari Vecchia:</b> le nonne ignorano tutto. Anche te.<br><span style="opacity:.65;font-size:.85em">versione 1.5 · Lou Cacatone · Mungivacca inventata · musica Amiga 1200</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="select">
+    <div class="card">
+      <h1 style="font-size:clamp(26px,5vw,40px)">Scegli il personaggio</h1>
+      <p class="sub">Bari, mattina della Vigilia. Chi ci va, a Bari Vecchia?</p>
+      <div class="choices">
+        <button class="choice" id="louBtn" style="border-color:#f2c14e">
+          <canvas id="louPreview" width="140" height="150" style="width:110px;height:118px"></canvas>
+          <b>Lou Cacatone</b>
+          <small>Il primo. Catena d'oro, occhiali da sole e panzerotti.<br>❤️ 120 · ⚔️ danno 14 · 👟 velocità normale</small>
+        </button>
+        <button class="choice" disabled style="opacity:.45;cursor:not-allowed">
+          <span class="ico">🔒</span><b>???</b><small>Si sblocca giocando… forse.</small>
+        </button>
+        <button class="choice" disabled style="opacity:.45;cursor:not-allowed">
+          <span class="ico">🔒</span><b>???</b><small>Anche lui. O lei. Chissà.</small>
+        </button>
       </div>
     </div>
   </div>
@@ -133,8 +153,8 @@ let state = "menu"; // menu | playing | levelup | end
 let player, enemies, bullets, gems, particles, floaters, keys, joyVec, spawnT, elapsed, kills, zoneIdx, shake, lastT, cam;
 
 function reset() {
-  player = { x: MAP_START.x, y: MAP_START.y, dir: "up", walk: 0, r: 17, hp: 100, maxHp: 100, speed: 215, level: 1, xp: 0, xpNext: 6,
-             dmg: 12, fireRate: 2.2, projectiles: 1, magnet: 95, armor: 0, regen: 0, fireT: 0,
+  player = { x: MAP_START.x, y: MAP_START.y, dir: "up", walk: 0, r: 18, hp: 120, maxHp: 120, speed: 208, level: 1, xp: 0, xpNext: 6,
+             dmg: 14, fireRate: 2.2, projectiles: 1, magnet: 95, armor: 0, regen: 0, fireT: 0,
              orbit: 0, orbitAngle: 0, face: 1, hurtT: 0, vx: 0, vy: 0 };
   enemies = []; bullets = []; gems = []; particles = []; floaters = [];
   keys = {}; joyVec = { x: 0, y: 0 };
@@ -525,14 +545,16 @@ function drawStageObjects(sx, sy) {
 
 // ===== Personaggi animati: 4 direzioni, camminata, ombreggiatura =====
 const CHAR_STYLES = {
+  lou:             { skin:"#d99e6f", hair:"#14100c", top:"#1e2430", topD:"#11141c", pants:"#191d26", shoes:"#e8e4da", lou:true },
   player:          { skin:"#e0a878", hair:"#3a2a1c", top:"#262a30", topD:"#171a1e", pants:"#1d2025", shoes:"#e8e4da", cap:"#c9b083", strap:true },
-  passante:        { skin:"#d99e6f", hair:"#222222", top:"#5a6068", topD:"#3d4249", pants:"#2e3238", shoes:"#c9c2b2", hood:true },
-  ragazzaRosa:     { skin:"#f0bc8e", hair:"#e8c85a", top:"#e87aa1", topD:"#c4547c", pants:"#3a3f4a", shoes:"#f5ead6", longHair:true, nails:true },
-  ragazzoTelefono: { skin:"#c98a5a", hair:"#191410", top:"#31517a", topD:"#213857", pants:"#23272e", shoes:"#e8e4da", phone:true, stripes:true },
-  ragazzaCargo:    { skin:"#eab086", hair:"#e8c85a", top:"#2b2b30", topD:"#1a1a1e", pants:"#6b7250", shoes:"#e87aa1", longHair:true, nails:true, crop:true },
-  nonna:           { skin:"#e8b48c", hair:"#cfcfcf", top:"#4a2e3a", topD:"#33202a", pants:"#2e2a30", shoes:"#3a3230", bun:true, bag:true, skirt:true }
+  passante:        { skin:"#9aa48e", hair:"#222222", top:"#3d4340", topD:"#262b28", pants:"#22261f", shoes:"#6e6a5c", hood:true, monster:true, eyeGlow:"#b6ff5e" },
+  ragazzaRosa:     { skin:"#d8c8b8", hair:"#c8b06a", top:"#8e3a56", topD:"#5e2438", pants:"#2c2f38", shoes:"#c9c2b2", longHair:true, nails:true, monster:true, eyeGlow:"#ff5e7a" },
+  ragazzoTelefono: { skin:"#a8b09a", hair:"#191410", top:"#24344e", topD:"#16223a", pants:"#1c2026", shoes:"#c9c2b2", phone:true, stripes:true, monster:true, eyeGlow:"#7ac7e8" },
+  ragazzaCargo:    { skin:"#d8c8b8", hair:"#c8b06a", top:"#1e1e24", topD:"#101014", pants:"#4a4f38", shoes:"#8e3a56", longHair:true, nails:true, crop:true, monster:true, eyeGlow:"#c45eff" },
+  nonna:           { skin:"#cbb49a", hair:"#b8b8b8", top:"#33202e", topD:"#1f121c", pants:"#211d24", shoes:"#2c2624", bun:true, bag:true, skirt:true, monster:true, eyeGlow:"#ffd23e" }
 };
-function drawChar(sprite, x, y, height, dir, phase, moving) {
+function drawChar(sprite, x, y, height, dir, phase, moving) { drawCharWith(ctx, sprite, x, y, height, dir, phase, moving); }
+function drawCharWith(g, sprite, x, y, height, dir, phase, moving) {
   const st = CHAR_STYLES[sprite];
   if (!st) { drawSprite(sprite, x, y, height, dir === "left" ? -1 : 1, 0); return; }
   const u = height / 64; // unità sprite
@@ -541,10 +563,14 @@ function drawChar(sprite, x, y, height, dir, phase, moving) {
   const bob = moving ? Math.abs(Math.cos(phase)) * 2.2 * u : 0;
   const side = dir === "left" || dir === "right";
   const flip = dir === "left" ? -1 : 1;
-  ctx.save();
-  ctx.translate(Math.round(x), Math.round(y - bob));
-  ctx.scale(flip, 1);
-  const R = (rx, ry, rw, rh, col) => { ctx.fillStyle = col; ctx.fillRect(rx * u, ry * u, rw * u, rh * u); };
+  g.save();
+  g.translate(Math.round(x), Math.round(y - bob));
+  g.scale(flip * 1.16, 1);
+  if (st.monster) { // aura cupa da mostro
+    g.beginPath(); g.ellipse(0, 6 * u, 24 * u, 34 * u, 0, 0, Math.PI * 2);
+    g.fillStyle = "rgba(24,8,28,.28)"; g.fill();
+  }
+  const R = (rx, ry, rw, rh, col) => { g.fillStyle = col; g.fillRect(rx * u, ry * u, rw * u, rh * u); };
   const OUT = "rgba(10,8,6,.85)";
   // Gambe con passo alternato
   const legSpread = side ? 3 : 6;
@@ -571,6 +597,14 @@ function drawChar(sprite, x, y, height, dir, phase, moving) {
     R(9, armY + a2 * .55, 6, 17, st.topD);
     R(9, armY + 15 + a2 * .55, 6, 6, st.skin);
     if (st.nails) { R(-15, armY + 20 + a1 * .55, 6, 2, "#8e44ad"); R(9, armY + 20 + a2 * .55, 6, 2, "#8e44ad"); }
+    if (st.monster) { // artigli
+      g.fillStyle = "#d8d2c0";
+      for (const [hx, hy] of [[-15, armY + 21 + a1 * .55], [9, armY + 21 + a2 * .55]])
+        for (let k = 0; k < 3; k++) { g.beginPath();
+          g.moveTo((hx + k * 2.4) * u, hy * u);
+          g.lineTo((hx + 1 + k * 2.4) * u, (hy + 6) * u);
+          g.lineTo((hx + 2.2 + k * 2.4) * u, hy * u); g.fill(); }
+    }
   }
   // Busto ombreggiato
   const torsoY = st.crop ? -16 : -18, torsoH = st.crop ? 16 : 27;
@@ -578,8 +612,22 @@ function drawChar(sprite, x, y, height, dir, phase, moving) {
   R(-11, torsoY, 6, torsoH, st.topD);
   R(6, torsoY, 5, torsoH, "rgba(255,255,255,.10)");
   R(-11, torsoY + torsoH - 3, 22, 3, st.topD);
+  if (st.monster) { // orlo strappato
+    g.fillStyle = st.topD;
+    for (let k = 0; k < 5; k++) { g.beginPath();
+      g.moveTo((-11 + k * 5) * u, (torsoY + torsoH) * u);
+      g.lineTo((-8 + k * 5) * u, (torsoY + torsoH + 5 + (k % 2) * 3) * u);
+      g.lineTo((-6 + k * 5) * u, (torsoY + torsoH) * u); g.fill(); }
+  }
+  if (st.lou) { // pancia e catena d'oro
+    g.beginPath(); g.ellipse(0, 2 * u, 11 * u, 9 * u, 0, 0, Math.PI * 2);
+    g.fillStyle = st.top; g.fill();
+    g.strokeStyle = "#f2c14e"; g.lineWidth = 2.4 * u;
+    g.beginPath(); g.arc(0, -14 * u, 8 * u, 0.25, Math.PI - 0.25); g.stroke();
+    g.fillStyle = "#f2c14e"; g.fillRect(-2 * u, -6 * u, 4 * u, 5 * u);
+  }
   if (st.crop) R(-8, -1, 16, 7, st.skin);
-  if (st.strap && dir !== "up") { ctx.save(); ctx.rotate(0.6); R(-14, -8, 28, 4, "#8a6d3b"); ctx.restore(); }
+  if (st.strap && dir !== "up") { g.save(); g.rotate(0.6); R(-14, -8, 28, 4, "#8a6d3b"); g.restore(); }
   if (st.phone) { R(8, armY + 12 + a2 * .55, 7, 11, "#101418"); R(9, armY + 13 + a2 * .55, 5, 8, "#7ac7e8"); }
   if (st.bag) { R(13, 2, 11, 14, "#d8cfb8"); R(15, -3, 7, 6, "#b8ab8c"); R(16, 6, 5, 5, "#7ac74f"); }
   // Testa
@@ -597,7 +645,7 @@ function drawChar(sprite, x, y, height, dir, phase, moving) {
     if (dir === "up") R(-8, -30, 16, 14, st.topD);
   } else if (st.bun) {
     R(-8, -36, 16, 7, st.hair);
-    ctx.beginPath(); ctx.arc(0, -38 * u, 5.5 * u, 0, Math.PI * 2); ctx.fillStyle = st.hair; ctx.fill();
+    g.beginPath(); g.arc(0, -38 * u, 5.5 * u, 0, Math.PI * 2); g.fillStyle = st.hair; g.fill();
     if (dir === "up") R(-8, -30, 16, 10, st.hair);
   } else {
     R(-8, -36, 16, 7, st.hair);
@@ -610,19 +658,43 @@ function drawChar(sprite, x, y, height, dir, phase, moving) {
     if (side) R(6, -33, 9, 3, "#a68d5f");
   }
   // Volto secondo direzione
-  if (dir === "down") {
-    R(-5, -25, 3, 4, "#181008"); R(2, -25, 3, 4, "#181008");
+  if (st.lou && dir !== "up") { // occhiali da sole e baffi
+    if (dir === "down") { R(-8, -27, 16, 5, "#0c0c10"); R(-8, -27, 16, 2, "rgba(255,255,255,.28)"); R(-5, -20, 10, 3, "#14100c"); }
+    else { R(0, -27, 9, 5, "#0c0c10"); R(3, -20, 6, 3, "#14100c"); }
+  } else if (dir === "down") {
+    if (st.monster) { g.shadowColor = st.eyeGlow; g.shadowBlur = 7;
+      R(-5, -25, 3, 3, st.eyeGlow); R(2, -25, 3, 3, st.eyeGlow); g.shadowBlur = 0;
+      R(-3, -19, 2, 4, "#e8e4da"); R(2, -19, 2, 4, "#e8e4da"); // zanne
+    } else { R(-5, -25, 3, 4, "#181008"); R(2, -25, 3, 4, "#181008"); }
     R(-2, -20, 4, 2, "rgba(120,60,40,.7)");
     if (st.nails) R(-4, -21, 8, 2, "#c4547c");
   } else if (side) {
-    R(3, -25, 3, 4, "#181008");
+    if (st.monster) { g.shadowColor = st.eyeGlow; g.shadowBlur = 7;
+      R(3, -25, 3, 3, st.eyeGlow); g.shadowBlur = 0; R(5, -19, 2, 4, "#e8e4da"); }
+    else R(3, -25, 3, 4, "#181008");
     R(7, -22, 3, 3, st.skin);
     if (st.nails) R(3, -20, 5, 2, "#c4547c");
   }
+  if (st.lou) R(-8, -37, 16, 4, "rgba(255,255,255,.18)"); // capelli tirati indietro
   // Contorno leggero
-  ctx.strokeStyle = OUT; ctx.lineWidth = Math.max(1, u);
-  ctx.strokeRect(-11 * u, torsoY * u, 22 * u, torsoH * u);
-  ctx.restore();
+  g.strokeStyle = OUT; g.lineWidth = Math.max(1, u);
+  g.strokeRect(-11 * u, torsoY * u, 22 * u, torsoH * u);
+  g.restore();
+}
+let louPreviewT = null;
+function drawLouPreview() {
+  const c = document.getElementById("louPreview");
+  if (!c || louPreviewT) return;
+  const g = c.getContext("2d");
+  let phase = 0;
+  louPreviewT = setInterval(() => {
+    if (document.getElementById("select").classList.contains("hidden")) {
+      clearInterval(louPreviewT); louPreviewT = null; return;
+    }
+    phase += 0.28;
+    g.clearRect(0, 0, c.width, c.height);
+    drawCharWith(g, "lou", c.width / 2, c.height / 2 + 18, 120, "down", phase, true);
+  }, 90);
 }
 function dirFromVelocity(vx, vy, fallback) {
   if (Math.abs(vx) < 4 && Math.abs(vy) < 4) return fallback || "down";
@@ -825,14 +897,23 @@ function endGame(won) {
   $("end").classList.remove("hidden");
 }
 
-$("startBtn").addEventListener("click", startGame);
+function showSelect() {
+  $("menu").classList.add("hidden");
+  $("select").classList.remove("hidden");
+  drawLouPreview();
+}
+$("startBtn").addEventListener("click", showSelect);
+$("louBtn").addEventListener("click", () => { $("select").classList.add("hidden"); startGame(); });
 $("muteBtn").addEventListener("click", e => { e.stopPropagation(); ensureAudio(); toggleMute(); });
 window.addEventListener("keydown", e => { if (e.key.toLowerCase() === "m") { ensureAudio(); toggleMute(); } });
 $("againBtn").addEventListener("click", startGame);
 // "Press to start" alla lettera: un tasto o un tocco sulla schermata titolo e si parte.
-$("menu").addEventListener("click", e => { if (e.target.id !== "startBtn") startGame(); });
+$("menu").addEventListener("click", e => { if (e.target.id !== "startBtn") showSelect(); });
 window.addEventListener("keydown", e => {
-  if (state === "menu" && (e.key === "Enter" || e.key === " ")) startGame();
+  if (state === "menu" && (e.key === "Enter" || e.key === " ")) {
+    if ($("select").classList.contains("hidden")) showSelect();
+    else { $("select").classList.add("hidden"); startGame(); }
+  }
 });
 
 window.addEventListener("keydown", e => {
@@ -1220,9 +1301,9 @@ function draw() {
   ctx.beginPath(); ctx.ellipse(px, py + 15, 15, 6, 0, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fill();
   if (player.hurtT > 0) { ctx.beginPath(); ctx.arc(px, py, 25, 0, Math.PI * 2); ctx.fillStyle = "rgba(255,60,40,.4)"; ctx.fill(); }
-  drawChar("player", px, py, 62, player.dir, player.walk, Math.hypot(player.vx, player.vy) > 12);
+  drawChar("lou", px, py, 68, player.dir, player.walk, Math.hypot(player.vx, player.vy) > 12);
   ctx.font = "700 12px sans-serif"; ctx.fillStyle = "#f5ead6";
-  ctx.fillText("TU", px, py - 42);
+  ctx.fillText("LOU", px, py - 46);
 
   for (const p of particles) {
     ctx.globalAlpha = clamp(p.life * 2, 0, 1);
