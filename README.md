@@ -11,9 +11,9 @@ Elimina i passanti con panzerotti e sgagliozze, raccogli le olive, sali di livel
 
 ## Musica
 
-La colonna sonora è *Sanda Necòle va pe màre*, il canto barese per San Nicola,
-trascritto in 8-bit dalla versione di Gianni Ciardo e sintetizzato dal vivo dal
-browser: nessun file audio, accelera man mano che ti avvicini a Bari Vecchia.
+Fino al centro suona *Sanda Nicola va p' mar* in versione Amiga 1200 di
+Sciascillo; a Bari Vecchia subentra la chiptune sintetizzata dal browser,
+sempre più veloce. Effetti sonori 8-bit per colpi, olive e level up.
 
 ## Come si gioca
 
