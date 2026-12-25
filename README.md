@@ -41,8 +41,10 @@ Chiunque apra quel link gioca subito, da PC o telefono.
 
 ## Mappa di Mungivacca
 
-La prima zona usa una vista satellitare reale del quartiere Mungivacca
-(© Esri) e la rete stradale di OpenStreetMap: personaggio e passanti si
-muovono solo su strade e marciapiedi. A Mungivacca la gente è lenta e
-tranquilla e rispetta i semafori veri del quartiere: col rosso e col giallo
-si ferma, col verde passa.
+La prima zona è un quartiere inventato ispirato a Mungivacca (case basse
+color mattone, pinete, parcheggi, campi da tennis, piscina, piazzette con
+edicola), costruito come la prima mappa di Vampire Survivors: aperta,
+infinita, con pochi ostacoli. La gente è lenta e tranquilla e rispetta i
+semafori agli incroci: col rosso e col giallo si ferma, col verde passa.
+Rompi i lampioni per premi a sorpresa e cerca gli oggetti speciali nelle
+quattro direzioni.
