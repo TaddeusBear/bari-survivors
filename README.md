@@ -2,10 +2,10 @@
 
 Gioco roguelike tipo *Vampire Survivors* ambientato a Bari la mattina della Vigilia.
 
-Devi andare dal punto **A** (periferia) al punto **B** (Bari Vecchia) mentre tutta la città ti viene addosso.
+Devi andare dal punto **A** (Mungivacca) al punto **B** (Bari Vecchia) mentre tutta la città ti viene addosso.
 Elimina i passanti con panzerotti e sgagliozze, raccogli le olive, sali di livello e scegli i power-up.
 
-- **Livello 1 – Periferia:** la gente rispetta semafori, strisce e indicazioni. È il tutorial.
+- **Livello 1 – Mungivacca:** la gente rispetta semafori, strisce e indicazioni. È il tutorial.
 - **Livello 2 – Centro:** le regole iniziano a essere un'opinione. Arrivano gli scooter.
 - **Livello 3 – Bari Vecchia:** le nonne ignorano tutto. Anche te.
 
@@ -37,3 +37,12 @@ Chiunque apra quel link gioca subito, da PC o telefono.
 ---
 
 *A game by Sciascillo · Early Access*
+
+
+## Mappa di Mungivacca
+
+La prima zona usa una vista satellitare reale del quartiere Mungivacca
+(© Esri) e la rete stradale di OpenStreetMap: personaggio e passanti si
+muovono solo su strade e marciapiedi. A Mungivacca la gente è lenta e
+tranquilla e rispetta i semafori veri del quartiere: col rosso e col giallo
+si ferma, col verde passa.
