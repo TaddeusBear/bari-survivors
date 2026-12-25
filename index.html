@@ -414,9 +414,19 @@ function scheduleStep(step, t, stepDur) {
 const bgm = document.getElementById("bgm");
 bgm.volume = 0.55;
 function playBgm() {
-  if (muted) return;
-  bgm.play().catch(() => {});
+  if (muted || !bgm.paused) return;
+  const attempt = bgm.play();
+  if (attempt) attempt.catch(() => {
+    // Il browser ha rifiutato il primo avvio: riprova appena l'audio è pronto.
+    bgm.addEventListener("canplay", function retry() {
+      bgm.removeEventListener("canplay", retry);
+      if (!muted && state === "playing" && zoneIdx < 2) bgm.play().catch(() => {});
+    });
+  });
 }
+// Rete di sicurezza: al primo tocco o tasto in partita, se la musica è ferma, riparte.
+window.addEventListener("pointerdown", () => { if (state === "playing" && zoneIdx < 2) playBgm(); });
+window.addEventListener("keydown", () => { if (state === "playing" && zoneIdx < 2) playBgm(); });
 function startMusic() {
   ensureAudio();
   if (zoneIdx < 2) { playBgm(); return; }
@@ -505,7 +515,7 @@ function startGame() {
   $("levelup").classList.add("hidden");
   $("hud").classList.remove("hidden");
   banner("Periferia", "Semafori rispettati, strisce rispettate. Quasi un tutorial.");
-  bgm.currentTime = 0;
+  if (bgm.readyState > 0) bgm.currentTime = 0;
   startMusic();
 }
 
