@@ -78,7 +78,7 @@
     <div class="title-screen">
       <img src="logo.webp" alt="Bari Survivors — A game by Sciascillo, early access">
       <button class="big" id="startBtn">Press to start</button>
-      <div style="color:#cbbfa5;font-size:13px;margin-top:6px">versione 1.10 · Mungivacca, Centro e Bari Vecchia: posti veri di Bari</div>
+      <div style="color:#cbbfa5;font-size:13px;margin-top:6px">versione 1.11 · Mungivacca, Centro e Bari Vecchia: posti veri di Bari</div>
       <div id="bestRecord" style="margin-top:10px;color:#f5ead6;font-size:15px;text-shadow:0 1px 3px #000"></div>
       <div class="title-rules">
         Bari, mattina della Vigilia: dal punto <b>A</b> (periferia) al punto <b>B</b> (Bari Vecchia), con tutta la città che ti viene addosso.<br>
@@ -357,6 +357,21 @@ function drawSprite(name, x, y, height, face, bob) {
   ctx.restore();
 }
 
+
+// ===== Sprite del mondo forniti da Francesco =====
+const MONDO_META={"erba": [2, 10, 156, 140], "pietra": [162, 10, 156, 140], "asfalto": [322, 10, 156, 140], "marciapiede": [482, 10, 156, 140], "strisce": [642, 10, 156, 140], "incrocio": [802, 10, 156, 140], "sem_verde": [58, 162, 44, 156], "sem_giallo": [218, 162, 43, 156], "sem_rosso": [378, 162, 43, 156], "lampione": [521, 162, 77, 156], "albero": [643, 162, 154, 156], "pino": [830, 162, 99, 156], "siepe": [2, 366, 156, 68], "casa1": [162, 327, 156, 146], "casa2": [322, 327, 156, 146], "casa3": [482, 327, 156, 146], "panchina": [642, 354, 156, 91], "furgone": [802, 356, 156, 88], "campo": [2, 497, 156, 126], "mare": [162, 506, 156, 107], "basilica": [323, 482, 153, 156], "palazzo": [482, 487, 156, 145], "fontana": [642, 511, 156, 97], "pilastro": [856, 483, 48, 153], "palazzo2": [2, 647, 156, 146], "negozio": [162, 646, 156, 147], "panzerotto": [322, 660, 156, 120], "oliva": [499, 658, 121, 123], "pizza": [642, 656, 156, 128], "divieto": [849, 647, 62, 146]};
+const mondoImg=new Image(); let mondoReady=false;
+mondoImg.onload=()=>{mondoReady=true;}; mondoImg.src="mondo.webp";
+function drawWorld(name,x,y,w,h){
+  const f=MONDO_META[name]; if(!f||!mondoReady)return false;
+  ctx.drawImage(mondoImg,f[0],f[1],f[2],f[3],x,y,w,h); return true;
+}
+function tileWorld(name,x,y,w,h,tile){
+  if(!mondoReady)return false;
+  for(let tx=x;tx<x+w;tx+=tile)for(let ty=y;ty<y+h;ty+=tile)
+    drawWorld(name,tx,ty,Math.min(tile,x+w-tx),Math.min(tile,y+h-ty));
+  return true;
+}
 // MAPPA_MUNGIVACCA
 // ===== Mungivacca: mappa inventata ispirata al quartiere, stile Mad Forest =====
 // Aperta, infinita, pochi ostacoli. Niente case o strade vere.
@@ -375,15 +390,9 @@ function nearestIntersection(x, y) {
   return { ix: Math.round(x / BLOCK), iy: Math.round(y / BLOCK) };
 }
 function drawTrafficLight(x, y, state) {
-  ctx.fillStyle = "#141414"; ctx.fillRect(x + 10, y - 34, 4, 36);
-  ctx.fillStyle = "#1d1d1d"; ctx.fillRect(x + 4, y - 52, 16, 34);
-  ctx.strokeStyle = "rgba(245,234,214,.5)"; ctx.lineWidth = 1; ctx.strokeRect(x + 4, y - 52, 16, 34);
-  [["red", "#e74c3c"], ["yellow", "#f2c14e"], ["green", "#7ac74f"]].forEach(([name, col], k) => {
-    ctx.beginPath(); ctx.arc(x + 12, y - 45 + k * 11, 4, 0, Math.PI * 2);
-    ctx.fillStyle = state === name ? col : "rgba(255,255,255,.13)";
-    if (state === name) { ctx.shadowColor = col; ctx.shadowBlur = 9; }
-    ctx.fill(); ctx.shadowBlur = 0;
-  });
+  const name = state === "green" ? "sem_verde" : state === "yellow" ? "sem_giallo" : "sem_rosso";
+  if (drawWorld(name, x - 14, y - 88, 34, 92)) return;
+  ctx.fillStyle = "#141414"; ctx.fillRect(x, y - 40, 4, 40);
 }
 // Ostacoli del blocco (case, alberi): pochi, come vuole la prima mappa.
 function blockObstacles(bx, by) {
@@ -421,7 +430,8 @@ function drawLandmark(kind, ox, oy, size) {
     ctx.strokeStyle = "rgba(245,234,214,.85)"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.ellipse(cx, cy + 6, 60, 34, 0, 0, Math.PI * 2); ctx.stroke();
     label("STADIO");
-  } else if (kind === 1) { // basilica bianca con due torri
+  } else if (kind === 1) { // basilica dallo sheet
+    if (drawWorld("basilica", cx - 260, cy - 300, 520, 540)) { label("BASILICA"); return; }
     ctx.fillStyle = "#e8e0cc"; ctx.fillRect(cx - 150, cy - 60, 300, 190);
     ctx.fillStyle = "#cbbfa4"; ctx.fillRect(cx - 150, cy - 60, 300, 26);
     for (const tx of [cx - 190, cx + 130]) {
@@ -477,8 +487,10 @@ function drawMungivacca() {
   const cx0 = Math.floor((cam.x - W / 2) / cell), cy0 = Math.floor((cam.y - H / 2) / cell);
   for (let i = cx0; i < cx0 + W / cell + 2; i++) for (let j = cy0; j < cy0 + H / cell + 2; j++) {
     const h = hash2(i, j);
-    ctx.fillStyle = h < .33 ? "rgba(90,96,58,.55)" : h < .66 ? "rgba(70,66,44,.55)" : "rgba(104,92,60,.45)";
-    ctx.fillRect(i * cell - cam.x + W / 2, j * cell - cam.y + H / 2, cell, cell);
+    const gx = i * cell - cam.x + W / 2, gy = j * cell - cam.y + H / 2;
+    if (!drawWorld(h < .6 ? "erba" : "pietra", gx, gy, cell, cell)) {
+      ctx.fillStyle = "rgba(90,96,58,.55)"; ctx.fillRect(gx, gy, cell, cell);
+    }
   }
   // Blocchi di quartiere inventati
   const bx0 = Math.floor((cam.x - W / 2) / BLOCK) - 1, by0 = Math.floor((cam.y - H / 2) / BLOCK) - 1;
@@ -486,14 +498,23 @@ function drawMungivacca() {
     const ox = bx * BLOCK + 120 - cam.x + W / 2, oy = by * BLOCK + 120 - cam.y + H / 2, size = BLOCK - 240;
     const type = Math.floor(hash2(bx, by) * 6);
     // Bordo netto dell'isolato: marciapiede e siepe
-    ctx.fillStyle = "rgba(141,133,120,.9)"; ctx.fillRect(ox - 26, oy - 26, size + 52, size + 52);
+    if (!tileWorld("marciapiede", ox - 26, oy - 26, size + 52, size + 52, 130)) {
+      ctx.fillStyle = "rgba(141,133,120,.9)"; ctx.fillRect(ox - 26, oy - 26, size + 52, size + 52);
+    }
     ctx.fillStyle = ["#55523a", "#4c5238", "#5a4f3a", "#4a4a3c", "#52503a", "#4e4c34"][type];
     ctx.fillRect(ox - 14, oy - 14, size + 28, size + 28);
     ctx.strokeStyle = "rgba(30,46,30,.85)"; ctx.lineWidth = 7;
     ctx.strokeRect(ox - 14, oy - 14, size + 28, size + 28);
     if (hash2(bx * 3 + 11, by * 7 + 5) < 0.16) {
       drawLandmark(Math.floor(hash2(bx * 13, by * 17) * 6), ox, oy, size);
-    } else if (type === 0) { // case basse color mattone
+    } else if (type === 0) { // case vere dello sheet
+      tileWorld("pietra", ox, oy, size, size, 170);
+      drawWorld("casa1", ox + 20, oy + 10, 300, 280);
+      drawWorld("casa2", ox + size - 320, oy + 10, 300, 280);
+      drawWorld("casa3", ox + 20, oy + size - 290, 300, 280);
+      drawWorld("palazzo2", ox + size - 320, oy + size - 290, 300, 280);
+      drawWorld("siepe", ox + size / 2 - 150, oy + size / 2 - 40, 300, 90);
+    } else if (type === 99) {
       for (const hy of [oy + 16, oy + size - 124]) {
         ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fillRect(ox + 34, hy + 66, size - 60, 16);
         ctx.fillStyle = "#8a5a44"; ctx.fillRect(ox + 30, hy + 34, size - 60, 42);
@@ -502,7 +523,14 @@ function drawMungivacca() {
         ctx.fillStyle = "rgba(255,230,180,.75)";
         for (let k = 0; k < 5; k++) ctx.fillRect(ox + 52 + k * 72, hy + 46, 20, 18);
       }
-    } else if (type === 1) { // pineta / giardino
+    } else if (type === 1) { // pineta / giardino con sprite
+      tileWorld("erba", ox, oy, size, size, 170);
+      for (let k = 0; k < 9; k++) {
+        const tx = ox + 40 + hash2(bx * 9 + k, by) * (size - 200), ty = oy + 20 + hash2(bx, by * 9 + k) * (size - 220);
+        drawWorld(k % 2 ? "pino" : "albero", tx, ty, 150, 190);
+      }
+      drawWorld("panchina", ox + size / 2 - 90, oy + size - 110, 180, 80);
+    } else if (type === 98) {
       ctx.fillStyle = "rgba(52,74,40,.8)"; ctx.fillRect(ox, oy, size, size);
       for (let k = 0; k < 14; k++) {
         const tx = ox + 30 + hash2(bx * 9 + k, by) * (size - 60), ty = oy + 30 + hash2(bx, by * 9 + k) * (size - 60);
@@ -510,7 +538,12 @@ function drawMungivacca() {
         ctx.beginPath(); ctx.arc(tx, ty - 12, 24, 0, Math.PI * 2); ctx.fillStyle = "#2e5230"; ctx.fill();
         ctx.beginPath(); ctx.arc(tx - 7, ty - 20, 15, 0, Math.PI * 2); ctx.fillStyle = "#3d6b3a"; ctx.fill();
       }
-    } else if (type === 2) { // parcheggio con auto inventate
+    } else if (type === 2) { // parcheggio
+      tileWorld("asfalto", ox, oy, size, size, 175);
+      drawWorld("furgone", ox + 60, oy + 80, 300, 170);
+      drawWorld("furgone", ox + size - 360, oy + size - 250, 300, 170);
+      drawWorld("divieto", ox + size / 2 - 30, oy + size / 2 - 90, 60, 150);
+    } else if (type === 97) {
       ctx.fillStyle = "#3c3c40"; ctx.fillRect(ox, oy, size, size);
       ctx.strokeStyle = "rgba(245,234,214,.35)"; ctx.lineWidth = 3;
       for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.moveTo(ox + 30 + k * 72, oy + 24); ctx.lineTo(ox + 30 + k * 72, oy + 130); ctx.stroke(); }
@@ -522,7 +555,11 @@ function drawMungivacca() {
         ctx.fillRect(ax, ay, 44, 78);
         ctx.fillStyle = "rgba(160,210,235,.8)"; ctx.fillRect(ax + 6, ay + 16, 32, 20); ctx.fillRect(ax + 6, ay + 48, 32, 14);
       }
-    } else if (type === 3) { // campi da tennis e piscina
+    } else if (type === 3) { // campo e mare/piscina
+      drawWorld("campo", ox + 20, oy + 60, 380, 320);
+      drawWorld("mare", ox + 250, oy + size - 300, 380, 260);
+      drawWorld("albero", ox + size - 190, oy + 30, 160, 200);
+    } else if (type === 96) {
       ctx.fillStyle = "#9a4a38"; ctx.fillRect(ox + 20, oy + 30, 190, 300);
       ctx.strokeStyle = "rgba(245,234,214,.8)"; ctx.lineWidth = 4; ctx.strokeRect(ox + 44, oy + 54, 142, 252);
       ctx.beginPath(); ctx.moveTo(ox + 20, oy + 180); ctx.lineTo(ox + 210, oy + 180); ctx.stroke();
@@ -539,7 +576,13 @@ function drawMungivacca() {
         const tx = ox + 26 + hash2(bx - k, by + k) * (size - 52), ty = oy + 26 + hash2(bx + k, by - k) * (size - 52);
         ctx.beginPath(); ctx.arc(tx, ty, 13, 0, Math.PI * 2); ctx.fill();
       }
-    } else { // piazzetta con edicola e panchine
+    } else if (type === 5) { // piazzetta con fontana e negozio
+      tileWorld("pietra", ox, oy, size, size, 170);
+      drawWorld("fontana", ox + size / 2 - 190, oy + size / 2 - 130, 380, 240);
+      drawWorld("negozio", ox + 30, oy + 20, 280, 260);
+      drawWorld("panchina", ox + size - 260, oy + size - 120, 200, 90);
+      drawWorld("lampione", ox + size - 110, oy + 30, 70, 180);
+    } else { // piazzetta
       ctx.fillStyle = "#6e6257"; ctx.fillRect(ox + 40, oy + 40, size - 80, size - 80);
       ctx.strokeStyle = "rgba(245,234,214,.25)"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(ox + size / 2, oy + size / 2, 120, 0, Math.PI * 2); ctx.stroke();
@@ -556,22 +599,28 @@ function drawMungivacca() {
   const ix0 = Math.floor((cam.x - W / 2) / BLOCK) - 1, iy0 = Math.floor((cam.y - H / 2) / BLOCK) - 1;
   for (let ix = ix0; ix < ix0 + W / BLOCK + 3; ix++) {
     const x = ix * BLOCK - cam.x + W / 2;
-    ctx.fillStyle = "#8d8578"; ctx.fillRect(x - roadW / 2 - 18, 0, roadW + 36, H);
-    ctx.fillStyle = "#333338"; ctx.fillRect(x - roadW / 2, 0, roadW, H);
+    tileWorld("marciapiede", x - roadW / 2 - 18, 0, roadW + 36, H, 130);
+    if (!tileWorld("asfalto", x - roadW / 2, -((cam.y % 175 + 175) % 175), roadW, H + 175, 175)) {
+      ctx.fillStyle = "#333338"; ctx.fillRect(x - roadW / 2, 0, roadW, H);
+    }
     ctx.fillStyle = "rgba(242,193,78,.5)";
     const off = -(((cam.y % 64) + 64) % 64);
     for (let y = off - 64; y < H + 64; y += 64) ctx.fillRect(x - 3, y, 6, 34);
   }
   for (let iy = iy0; iy < iy0 + H / BLOCK + 3; iy++) {
     const y = iy * BLOCK - cam.y + H / 2;
-    ctx.fillStyle = "#8d8578"; ctx.fillRect(0, y - roadW / 2 - 18, W, roadW + 36);
-    ctx.fillStyle = "#333338"; ctx.fillRect(0, y - roadW / 2, W, roadW);
+    tileWorld("marciapiede", 0, y - roadW / 2 - 18, W, roadW + 36, 130);
+    if (!tileWorld("asfalto", -((cam.x % 175 + 175) % 175), y - roadW / 2, W + 175, roadW, 175)) {
+      ctx.fillStyle = "#333338"; ctx.fillRect(0, y - roadW / 2, W, roadW);
+    }
     ctx.fillStyle = "rgba(242,193,78,.5)";
     const off = -(((cam.x % 64) + 64) % 64);
     for (let x = off - 64; x < W + 64; x += 64) ctx.fillRect(x, y - 3, 34, 6);
   }
   for (let ix = ix0; ix < ix0 + W / BLOCK + 3; ix++) for (let iy = iy0; iy < iy0 + H / BLOCK + 3; iy++) {
     const x = ix * BLOCK - cam.x + W / 2, y = iy * BLOCK - cam.y + H / 2;
+    drawWorld("strisce", x - 80, y - roadW / 2 - 42, 160, 40);
+    drawWorld("strisce", x - 80, y + roadW / 2 + 2, 160, 40);
     ctx.fillStyle = "rgba(245,234,214,.65)";
     for (let k = 0; k < 5; k++) {
       ctx.fillRect(x - 62 + k * 28, y - roadW / 2 - 34, 16, 26);
@@ -613,10 +662,9 @@ function drawStageObjects(sx, sy) {
   for (const d of destructibles) {
     const x = sx(d.x), y = sy(d.y);
     if (x < -50 || x > W + 50 || y < -70 || y > H + 50) continue;
-    ctx.fillStyle = "#1c1c20"; ctx.fillRect(x - 3, y - 34, 6, 38);
-    ctx.beginPath(); ctx.arc(x, y - 42, 10, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffd98a"; ctx.shadowColor = "#f2c14e"; ctx.shadowBlur = 16; ctx.fill(); ctx.shadowBlur = 0;
-    ctx.strokeStyle = "#141414"; ctx.lineWidth = 3; ctx.stroke();
+    if (!drawWorld("lampione", x - 26, y - 78, 52, 84)) {
+      ctx.fillStyle = "#ffd98a"; ctx.beginPath(); ctx.arc(x, y - 42, 10, 0, Math.PI * 2); ctx.fill();
+    }
   }
 }
 
