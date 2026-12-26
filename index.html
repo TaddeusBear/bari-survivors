@@ -78,7 +78,7 @@
     <div class="title-screen">
       <img src="logo.webp" alt="Bari Survivors — A game by Sciascillo, early access">
       <button class="big" id="startBtn">Press to start</button>
-      <div style="color:#cbbfa5;font-size:13px;margin-top:6px">versione 1.15 · Mungivacca, Centro e Bari Vecchia: posti veri di Bari</div>
+      <div style="color:#cbbfa5;font-size:13px;margin-top:6px">versione 1.16 · Mungivacca, Centro e Bari Vecchia: posti veri di Bari</div>
       <div id="bestRecord" style="margin-top:10px;color:#f5ead6;font-size:15px;text-shadow:0 1px 3px #000"></div>
       <div class="title-rules">
         Bari, mattina della Vigilia: dal punto <b>A</b> (periferia) al punto <b>B</b> (Bari Vecchia), con tutta la città che ti viene addosso.<br>
@@ -735,8 +735,10 @@ function drawChar(sprite, x, y, height, dir, phase, moving) { drawCharWith(ctx, 
 function drawCharWith(g, sprite, x, y, height, dir, phase, moving) {
   if (sprite === "lou") {
     const t = performance.now() / 1000;
-    let name = moving ? "lou_walk" : "lou_idle", fr = Math.floor(t * (moving ? 8 : 3));
-    if (typeof player !== "undefined" && player && player.attackT > 0) { name = "lou_attack"; fr = Math.floor((0.28 - player.attackT) / 0.07); }
+    let name = moving ? "lou_walk" : "lou_idle";
+    const seq = [0, 1, 2, 3, 2, 1];
+    let fr = moving ? seq[Math.floor(t * 7) % 6] : Math.floor(t * 3);
+    if (!moving && typeof player !== "undefined" && player && player.attackT > 0) { name = "lou_attack"; fr = Math.floor((0.28 - player.attackT) / 0.07); }
     if (typeof player !== "undefined" && player && player.hurtT > 0.12) { name = "lou_hurt"; fr = 1; }
     if (drawFrame(g, name, fr, x, y + height * 0.30, height * 1.25, dir === "left")) return;
     drawLou(g, x, y + height * 0.42, height * 1.15, dir, phase, moving); return;
@@ -899,16 +901,28 @@ const ENEMY_TYPES = [
 ];
 
 const POWERUPS = [
-  { ico: "🍕", name: "Focaccia barese", desc: "+25% danno. Pomodorini inclusi.", apply: p => p.dmg *= 1.25 },
-  { ico: "🥟", name: "Panzerotto extra", desc: "+1 proiettile a ogni sparo.", apply: p => p.projectiles += 1 },
+  { ico: "🌶️", name: "Il Peroncino", desc: "+25% danno. Brucia, ma a loro di più.", apply: p => p.dmg *= 1.25 },
+  { ico: "🥩", name: "Crudo alla barese", desc: "+30 vita massima e ti curi di 30. Carne cruda, cuore forte.", apply: p => { p.maxHp += 30; p.hp = Math.min(p.maxHp, p.hp + 30); } },
+  { ico: "🦪", name: "Cozze", desc: "Rigeneri 0,9 vita al secondo. Crude, col limone.", apply: p => p.regen += 0.9 },
+  { ico: "🔥", name: "La brace accesa", desc: "SPAZZA VIA tutti i nemici sullo schermo. La brace non perdona.", apply: p => braceAccesa() },
+  { ico: "🥟", name: "Panzerotto extra", desc: "+1 oliva a ogni sparo.", apply: p => p.projectiles += 1 },
   { ico: "☕", name: "Caffè al volo", desc: "+18% velocità di sparo.", apply: p => p.fireRate *= 1.18 },
   { ico: "👟", name: "Scarpe comode", desc: "+12% velocità di movimento.", apply: p => p.speed *= 1.12 },
-  { ico: "❤️", name: "Pranzo dalla nonna", desc: "+30 vita massima e ti curi di 30.", apply: p => { p.maxHp += 30; p.hp = Math.min(p.maxHp, p.hp + 30); } },
   { ico: "🧲", name: "Calamita per panzerotti", desc: "+70% raggio di raccolta.", apply: p => p.magnet *= 1.7 },
-  { ico: "🍟", name: "Sgagliozze orbitanti", desc: "+1 sgagliozza che ruota attorno a te e colpisce chi si avvicina.", apply: p => p.orbit += 1 },
-  { ico: "🧥", name: "Cappotto pesante", desc: "Subisci 2 danni in meno da ogni colpo.", apply: p => p.armor += 2 },
-  { ico: "🍊", name: "Spremuta d'arancia", desc: "Rigeneri 0,8 vita al secondo.", apply: p => p.regen += 0.8 }
+  { ico: "🍟", name: "Sgagliozze orbitanti", desc: "+1 sgagliozza che ruota attorno a te.", apply: p => p.orbit += 1 },
+  { ico: "🍕", name: "Focaccia barese", desc: "Subisci 2 danni in meno da ogni colpo. Crosta spessa.", apply: p => p.armor += 2 }
 ];
+function braceAccesa() {
+  let n = 0;
+  for (const e of enemies) {
+    const sx = e.x - cam.x + W / 2, sy = e.y - cam.y + H / 2;
+    if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) continue;
+    if (e.boss) { e.hp -= 600; burst(e.x, e.y, "#ff7a2a", 30); }
+    else { e.hp = 0; n++; }
+  }
+  banner("🔥 LA BRACE ACCESA", n + " baresi arrostiti in un colpo solo!");
+  sfx("level");
+}
 
 // ---------- Audio 8-bit, tutto sintetizzato, nessun file ----------
 // Melodia di "Sanda Necòle va pe màre" trascritta dalla versione cantata da
