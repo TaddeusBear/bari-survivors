@@ -78,7 +78,7 @@
     <div class="title-screen">
       <img src="logo.webp" alt="Bari Survivors — A game by Sciascillo, early access">
       <button class="big" id="startBtn">Press to start</button>
-      <div style="color:#cbbfa5;font-size:13px;margin-top:6px">versione 1.13 · Mungivacca, Centro e Bari Vecchia: posti veri di Bari</div>
+      <div style="color:#cbbfa5;font-size:13px;margin-top:6px">versione 1.14 · Mungivacca, Centro e Bari Vecchia: posti veri di Bari</div>
       <div id="bestRecord" style="margin-top:10px;color:#f5ead6;font-size:15px;text-shadow:0 1px 3px #000"></div>
       <div class="title-rules">
         Bari, mattina della Vigilia: dal punto <b>A</b> (periferia) al punto <b>B</b> (Bari Vecchia), con tutta la città che ti viene addosso.<br>
@@ -632,15 +632,11 @@ function drawMungivacca() {
   }
   for (let ix = ix0; ix < ix0 + W / BLOCK + 3; ix++) for (let iy = iy0; iy < iy0 + H / BLOCK + 3; iy++) {
     const x = ix * BLOCK - cam.x + W / 2, y = iy * BLOCK - cam.y + H / 2;
-    drawWorld("strisce", x - 80, y - roadW / 2 - 42, 160, 40);
-    drawWorld("strisce", x - 80, y + roadW / 2 + 2, 160, 40);
-    ctx.fillStyle = "rgba(245,234,214,.65)";
-    for (let k = 0; k < 5; k++) {
-      ctx.fillRect(x - 62 + k * 28, y - roadW / 2 - 34, 16, 26);
-      ctx.fillRect(x - 62 + k * 28, y + roadW / 2 + 8, 16, 26);
-      ctx.fillRect(x - roadW / 2 - 34, y - 62 + k * 28, 26, 16);
-      ctx.fillRect(x + roadW / 2 + 8, y - 62 + k * 28, 26, 16);
-    }
+    // attraversamenti: strisce perpendicolari al senso di marcia, su tutti e 4 i lati
+    drawWorld("strisce", x - 78, y - roadW / 2 - 44, 156, 42);
+    drawWorld("strisce", x - 78, y + roadW / 2 + 2, 156, 42);
+    drawWorld("strisce", x - roadW / 2 - 44, y - 78, 42, 156, Math.PI / 2);
+    drawWorld("strisce", x + roadW / 2 + 2, y - 78, 42, 156, Math.PI / 2);
     drawTrafficLight(x + roadW / 2 + 16, y + roadW / 2 + 30, lightStateAt(ix, iy, elapsed || 0));
   }
   // Velo notturno della Vigilia
@@ -683,7 +679,7 @@ function drawStageObjects(sx, sy) {
 
 
 // ===== Sprite veri dagli sheet di Francesco (Lou, nemici, La Ma' Dama) =====
-const SPR_META={"lou_idle": [[23, 8, 81, 120], [151, 8, 82, 120], [279, 8, 82, 120], [408, 8, 80, 120]], "lou_walk": [[20, 136, 87, 120], [143, 136, 97, 120], [271, 136, 97, 120], [399, 136, 98, 120]], "lou_attack": [[15, 271, 97, 113], [140, 271, 103, 113], [282, 271, 76, 113], [410, 271, 75, 113]], "lou_aura": [[4, 390, 120, 122], [133, 390, 117, 122], [261, 390, 118, 122], [389, 390, 118, 122]], "lou_hurt": [[16, 527, 95, 113], [141, 527, 101, 113], [270, 527, 100, 113], [396, 527, 104, 113]], "passante": [[46, 688, 36, 80], [174, 688, 36, 80], [301, 689, 37, 79], [427, 690, 42, 78]], "ragazzaRosa": [[43, 815, 42, 81], [169, 815, 45, 81], [298, 815, 44, 81], [416, 815, 64, 81]], "ragazzoTelefono": [[42, 945, 44, 79], [170, 945, 43, 79], [297, 945, 45, 79], [425, 945, 46, 79]], "scooter": [[23, 1073, 81, 79], [141, 1073, 102, 79], [279, 1073, 81, 79], [398, 1073, 100, 79]], "ragazzaCargo": [[31, 1198, 65, 82], [162, 1198, 59, 82], [291, 1198, 58, 82], [415, 1200, 66, 80]], "nonna": [[34, 1327, 59, 81], [162, 1327, 60, 81], [287, 1327, 66, 81], [411, 1327, 73, 81]], "auto": [[3, 1483, 122, 53], [131, 1486, 122, 50], [259, 1478, 122, 58], [387, 1478, 122, 58]], "madama": [[19, 1542, 89, 122], [147, 1542, 89, 122], [275, 1542, 90, 122], [399, 1542, 98, 122], [528, 1542, 96, 122]]};
+const SPR_META={"lou_idle": [[28, 22, 71, 106], [156, 22, 72, 106], [284, 22, 72, 106], [412, 22, 71, 106]], "lou_walk": [[21, 147, 85, 109], [148, 147, 88, 109], [276, 147, 88, 109], [403, 147, 89, 109]], "lou_attack": [[15, 271, 97, 113], [140, 271, 103, 113], [282, 271, 76, 113], [410, 271, 75, 113]], "lou_aura": [[4, 390, 120, 122], [133, 390, 117, 122], [261, 390, 118, 122], [389, 390, 118, 122]], "lou_hurt": [[16, 527, 95, 113], [141, 527, 101, 113], [270, 527, 100, 113], [396, 527, 104, 113]], "passante": [[46, 688, 36, 80], [174, 688, 36, 80], [301, 689, 37, 79], [427, 690, 42, 78]], "ragazzaRosa": [[43, 815, 42, 81], [169, 815, 45, 81], [298, 815, 44, 81], [416, 815, 64, 81]], "ragazzoTelefono": [[42, 945, 44, 79], [170, 945, 43, 79], [297, 945, 45, 79], [425, 945, 46, 79]], "scooter": [[23, 1073, 81, 79], [141, 1073, 102, 79], [279, 1073, 81, 79], [399, 1073, 98, 79]], "ragazzaCargo": [[31, 1198, 65, 82], [162, 1198, 59, 82], [291, 1198, 58, 82], [415, 1200, 66, 80]], "nonna": [[34, 1327, 59, 81], [162, 1327, 60, 81], [287, 1327, 66, 81], [411, 1327, 73, 81]], "auto": [[3, 1482, 122, 54], [131, 1486, 122, 50], [259, 1478, 122, 58], [387, 1478, 122, 58]], "madama": [[19, 1542, 89, 122], [147, 1542, 89, 122], [275, 1542, 90, 122], [399, 1542, 98, 122], [528, 1542, 96, 122]]};
 const sprImg=new Image(); let sprReady=false;
 sprImg.onload=()=>{sprReady=true;}; sprImg.src="sprites.webp";
 function drawFrame(g,name,frame,x,y,height,flip){
