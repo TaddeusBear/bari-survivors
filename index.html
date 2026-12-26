@@ -64,7 +64,7 @@
       <div id="hpwrap">❤️ <span id="hptext">100</span>
         <div class="bar" id="hpbar"><div></div></div>
       </div>
-      <div id="zone">Mungivacca<small>quartiere inventato: gente lenta, semafori rispettati, segreti in giro</small></div>
+      <div id="zone">Mungivacca<small>quartiere vero di Bari: gente lenta, semafori rispettati, segreti in giro</small></div>
       <div style="text-align:right">⏱️ <span id="timer">0:00</span> <button id="muteBtn" title="Musica on/off (M)" style="pointer-events:auto;background:rgba(0,0,0,.5);border:1px solid #b8862e;border-radius:8px;color:#f5ead6;font-size:16px;padding:2px 8px;cursor:pointer">🔊</button><br>💀 <span id="kills">0</span> · Lv <span id="level">1</span></div>
     </div>
     <div class="bar" id="xpbar"><div></div></div>
@@ -78,11 +78,12 @@
     <div class="title-screen">
       <img src="logo.webp" alt="Bari Survivors — A game by Sciascillo, early access">
       <button class="big" id="startBtn">Press to start</button>
+      <div style="color:#cbbfa5;font-size:13px;margin-top:6px">versione 1.10 · Mungivacca, Centro e Bari Vecchia: posti veri di Bari</div>
       <div id="bestRecord" style="margin-top:10px;color:#f5ead6;font-size:15px;text-shadow:0 1px 3px #000"></div>
       <div class="title-rules">
         Bari, mattina della Vigilia: dal punto <b>A</b> (periferia) al punto <b>B</b> (Bari Vecchia), con tutta la città che ti viene addosso.<br>
         🚶 <b>Muoviti</b> con WASD, frecce o il dito. Le armi sparano da sole · 🫒 raccogli i <b>panzerotti</b> per salire di livello e spara <b>olive</b><br>
-        🚦 <b>Mungivacca:</b> quartiere inventato, mappa aperta; la gente è lenta e ai semafori si ferma col rosso e col giallo. Rompi i lampioni e cerca gli oggetti speciali nelle quattro direzioni · 🏙️ <b>Centro:</b> le regole diventano un'opinione · 👵 <b>Bari Vecchia:</b> le nonne ignorano tutto. Anche te.<br><span style="opacity:.65;font-size:.85em">versione 1.9 · Lou Cacatone · Mungivacca inventata · musica Amiga 1200</span>
+        🚦 <b>Mungivacca:</b> quartiere vero di Bari, mappa aperta; la gente è lenta e ai semafori si ferma col rosso e col giallo. Rompi i lampioni e cerca gli oggetti speciali nelle quattro direzioni · 🏙️ <b>Centro:</b> le regole diventano un'opinione · 👵 <b>Bari Vecchia:</b> le nonne ignorano tutto. Anche te.<br><span style="opacity:.65;font-size:.85em">versione 1.9 · Lou Cacatone · Mungivacca, Centro e Bari Vecchia veri · musica Amiga 1200</span>
       </div>
     </div>
   </div>
@@ -145,7 +146,7 @@ const dist2 = (a, b) => { const dx = a.x - b.x, dy = a.y - b.y; return dx * dx +
 
 const RUN_SECONDS = 240; // 4 minuti da A a B
 const ZONES = [
-  { until: 0.34, name: "Mungivacca", hint: "quartiere inventato: gente lenta, semafori rispettati, segreti in giro", bg: "#3d3830", road: "#2f2b25" },
+  { until: 0.34, name: "Mungivacca", hint: "quartiere vero di Bari: gente lenta, semafori rispettati, segreti in giro", bg: "#3d3830", road: "#2f2b25" },
   { until: 0.67, name: "Centro", hint: "le regole iniziano a essere un'opinione", bg: "#463026", road: "#38261e" },
   { until: 1.01, name: "Bari Vecchia", hint: "le nonne ignorano tutto. Anche te.", bg: "#4c2220", road: "#3a1a18" }
 ];
@@ -621,7 +622,7 @@ function drawStageObjects(sx, sy) {
 
 
 // ===== Sprite veri dagli sheet di Francesco (Lou, nemici, La Ma' Dama) =====
-const SPR_META={"lou_idle": [[24, 6, 79, 122], [155, 22, 73, 106], [284, 22, 72, 106], [412, 22, 71, 106]], "lou_walk": [[20, 136, 87, 120], [148, 148, 87, 108], [276, 147, 87, 109], [403, 147, 90, 109]], "lou_attack": [[15, 271, 97, 113], [140, 271, 103, 113], [282, 271, 76, 113], [410, 271, 75, 113]], "lou_aura": [[4, 390, 119, 122], [133, 390, 118, 122], [261, 390, 117, 122], [388, 390, 119, 122]], "lou_hurt": [[16, 526, 95, 114], [144, 532, 96, 108], [276, 541, 88, 99], [407, 551, 82, 89]], "passante": [[46, 688, 36, 80], [174, 688, 36, 80], [301, 689, 37, 79], [427, 690, 42, 78]], "ragazzaRosa": [[42, 815, 43, 81], [169, 815, 45, 81], [298, 815, 44, 81], [416, 815, 64, 81]], "ragazzoTelefono": [[41, 945, 45, 79], [170, 945, 43, 79], [297, 945, 45, 79], [425, 945, 46, 79]], "scooter": [[23, 1073, 81, 79], [141, 1073, 102, 79], [279, 1073, 81, 79], [398, 1073, 100, 79]], "ragazzaCargo": [[31, 1198, 65, 82], [162, 1198, 60, 82], [291, 1198, 58, 82], [415, 1199, 66, 81]], "nonna": [[34, 1327, 59, 81], [161, 1327, 61, 81], [286, 1327, 67, 81], [411, 1327, 74, 81]], "auto": [[3, 1483, 122, 53], [131, 1486, 122, 50], [259, 1478, 122, 58], [387, 1478, 122, 58]], "madama": [[19, 1542, 89, 122], [147, 1542, 89, 122], [275, 1542, 90, 122], [398, 1542, 99, 122], [528, 1542, 96, 122]]};
+const SPR_META={"lou_idle": [[24, 8, 80, 120], [153, 8, 78, 120], [281, 8, 78, 120], [408, 8, 80, 120]], "lou_walk": [[21, 136, 85, 120], [145, 136, 94, 120], [272, 136, 95, 120], [400, 136, 96, 120]], "lou_attack": [[17, 273, 93, 111], [142, 273, 100, 111], [284, 273, 72, 111], [413, 273, 70, 111]], "lou_aura": [[5, 391, 118, 121], [135, 391, 114, 121], [263, 391, 114, 121], [390, 391, 115, 121]], "lou_hurt": [[18, 530, 91, 110], [143, 530, 97, 110], [271, 530, 97, 110], [398, 530, 100, 110]], "passante": [[49, 688, 30, 80], [176, 688, 31, 80], [304, 691, 32, 77], [429, 692, 38, 76]], "ragazzaRosa": [[44, 815, 39, 81], [171, 815, 42, 81], [300, 817, 40, 79], [418, 815, 59, 81]], "ragazzoTelefono": [[43, 945, 41, 79], [172, 945, 39, 79], [299, 945, 42, 79], [426, 945, 44, 79]], "scooter": [[25, 1073, 77, 79], [142, 1073, 99, 79], [282, 1073, 76, 79], [401, 1073, 94, 79]], "ragazzaCargo": [[33, 1198, 61, 82], [164, 1198, 55, 82], [293, 1202, 54, 78], [416, 1202, 63, 78]], "nonna": [[36, 1327, 55, 81], [163, 1327, 58, 81], [288, 1327, 63, 81], [412, 1327, 71, 81]], "auto": [[3, 1482, 122, 54], [131, 1486, 122, 50], [259, 1476, 122, 60], [387, 1476, 122, 60]], "madama": [[21, 1542, 86, 122], [149, 1542, 85, 122], [275, 1542, 90, 122], [400, 1542, 96, 122], [528, 1542, 95, 122]]};
 const sprImg=new Image(); let sprReady=false;
 sprImg.onload=()=>{sprReady=true;}; sprImg.src="sprites.webp";
 function drawFrame(g,name,frame,x,y,height,flip){

@@ -17,7 +17,7 @@ Sei **Lou Cacatone** e devi andare dal punto **A** (Mungivacca) al punto **B**
 raccogli i panzerotti, sali di livello e scegli i power-up. E occhio al
 **Panzerotto della Maddalena**: è gigante e dà molta più esperienza.
 
-- **Livello 1 – Mungivacca:** quartiere inventato, mappa aperta. La gente è
+- **Livello 1 – Mungivacca:** quartiere vero di Bari, mappa aperta. La gente è
   lenta e tranquilla e ai semafori si ferma col rosso e col giallo, passa col
   verde. Rompi i lampioni e cerca gli oggetti speciali nelle quattro direzioni.
 - **Livello 2 – Centro:** le regole iniziano a essere un'opinione. Arrivano gli scooter.
