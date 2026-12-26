@@ -1,8 +1,12 @@
 # Bari Survivors 🎄
 
 <p align="center">
+  <img src="logo.webp" alt="Bari Survivors" width="720">
+</p>
+
+<p align="center">
   <a href="https://sciascillo.github.io/bari-survivors/">
-    <img src="https://img.shields.io/badge/%E2%96%B6%20Play-Gioca%20ora-e8b45a?style=for-the-badge" alt="Play">
+    <img src="play.webp" alt="Gioca ora" width="520">
   </a>
 </p>
 
@@ -18,6 +22,7 @@ raccogli i panzerotti, sali di livello e scegli i power-up. E occhio al
   verde. Rompi i lampioni e cerca gli oggetti speciali nelle quattro direzioni.
 - **Livello 2 – Centro:** le regole iniziano a essere un'opinione. Arrivano gli scooter.
 - **Livello 3 – Bari Vecchia:** le nonne ignorano tutto. Anche te.
+- **Primo boss – La Ma' Dama:** la vigilessa enorme che ti multa perché dai fastidio per strada.
 
 ## Come si gioca
 
