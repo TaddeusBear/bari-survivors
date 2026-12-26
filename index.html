@@ -16,7 +16,7 @@
   #zone small { display: block; font-weight: 500; opacity: .85; font-size: .78em; }
   .bar { height: 12px; border: 2px solid rgba(0,0,0,.65); border-radius: 8px; background: rgba(0,0,0,.55); overflow: hidden; margin-top: 6px; }
   #xpbar > div { height: 100%; width: 0%; background: linear-gradient(90deg, #7ac74f, #c6e265); transition: width .15s; }
-  #routebar { height: 16px; position: relative; }
+  #routebar { height: 11px; position: relative; opacity: .92; }
   #routebar > div { height: 100%; width: 0%; background: linear-gradient(90deg, #e07b39, #f2c14e, #d64541); }
   #routebar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-shadow: 0 1px 3px #000; }
   #hpwrap { width: min(240px, 34vw); }
@@ -78,7 +78,7 @@
     <div class="title-screen">
       <img src="logo.webp" alt="Bari Survivors — A game by Sciascillo, early access">
       <button class="big" id="startBtn">Press to start</button>
-      <div style="color:#cbbfa5;font-size:13px;margin-top:6px">versione 1.12 · Mungivacca, Centro e Bari Vecchia: posti veri di Bari</div>
+      <div style="color:#cbbfa5;font-size:13px;margin-top:6px">versione 1.13 · Mungivacca, Centro e Bari Vecchia: posti veri di Bari</div>
       <div id="bestRecord" style="margin-top:10px;color:#f5ead6;font-size:15px;text-shadow:0 1px 3px #000"></div>
       <div class="title-rules">
         Bari, mattina della Vigilia: dal punto <b>A</b> (periferia) al punto <b>B</b> (Bari Vecchia), con tutta la città che ti viene addosso.<br>
@@ -371,7 +371,7 @@ function drawWorld(name,x,y,w,h,rot){
 function tileWorld(name,x,y,w,h,tile){
   if(!mondoReady)return false;
   for(let tx=x;tx<x+w;tx+=tile)for(let ty=y;ty<y+h;ty+=tile)
-    drawWorld(name,tx,ty,Math.min(tile,x+w-tx),Math.min(tile,y+h-ty));
+    drawWorld(name,tx,ty,Math.min(tile,x+w-tx)+1,Math.min(tile,y+h-ty)+1);
   return true;
 }
 // MAPPA_MUNGIVACCA
@@ -402,7 +402,9 @@ function blockObstacles(bx, by) {
     return [{ x: bx * BLOCK + BLOCK / 2, y: by * BLOCK + BLOCK / 2, r: 120 }];
   const type = Math.floor(hash2(bx, by) * 6);
   const ox = bx * BLOCK + 120, oy = by * BLOCK + 120, size = BLOCK - 240;
-  if (type === 0) return [{ x: ox + size / 2, y: oy + 70, r: 58 }, { x: ox + size / 2, y: oy + size - 70, r: 58 }];
+  if (type === 0) return [
+    { x: ox + 170, y: oy + 150, r: 125 }, { x: ox + size - 170, y: oy + 150, r: 125 },
+    { x: ox + 170, y: oy + size - 150, r: 125 }, { x: ox + size - 170, y: oy + size - 150, r: 125 }];
   if (type === 1) return [{ x: ox + 80, y: oy + 80, r: 26 }, { x: ox + size - 80, y: oy + 110, r: 26 }, { x: ox + size / 2, y: oy + size - 90, r: 30 }];
   if (type === 3) return [{ x: ox + size / 2, y: oy + size / 2, r: 44 }];
   if (type === 5) return [{ x: ox + 90, y: oy + size / 2, r: 24 }, { x: ox + size - 90, y: oy + size / 2, r: 24 }];
@@ -575,6 +577,7 @@ function drawMungivacca() {
       ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(ox + 250, oy + 60, 170, 14);
       ctx.strokeStyle = "rgba(245,234,214,.6)"; ctx.strokeRect(ox + 250, oy + 60, 170, 240);
     } else if (type === 4) { // campi coltivati
+      tileWorld("erba", ox, oy, size, size, 220);
       for (let k = 0; k < 6; k++) {
         ctx.fillStyle = k % 2 ? "#5d6b35" : "#77683c";
         ctx.fillRect(ox, oy + k * size / 6, size, size / 6);
