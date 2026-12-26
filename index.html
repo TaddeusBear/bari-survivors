@@ -78,7 +78,7 @@
     <div class="title-screen">
       <img src="logo.webp" alt="Bari Survivors — A game by Sciascillo, early access">
       <button class="big" id="startBtn">Press to start</button>
-      <div style="color:#cbbfa5;font-size:13px;margin-top:6px">versione 1.14 · Mungivacca, Centro e Bari Vecchia: posti veri di Bari</div>
+      <div style="color:#cbbfa5;font-size:13px;margin-top:6px">versione 1.15 · Mungivacca, Centro e Bari Vecchia: posti veri di Bari</div>
       <div id="bestRecord" style="margin-top:10px;color:#f5ead6;font-size:15px;text-shadow:0 1px 3px #000"></div>
       <div class="title-rules">
         Bari, mattina della Vigilia: dal punto <b>A</b> (periferia) al punto <b>B</b> (Bari Vecchia), con tutta la città che ti viene addosso.<br>
@@ -610,7 +610,7 @@ function drawMungivacca() {
   const ix0 = Math.floor((cam.x - W / 2) / BLOCK) - 1, iy0 = Math.floor((cam.y - H / 2) / BLOCK) - 1;
   for (let ix = ix0; ix < ix0 + W / BLOCK + 3; ix++) {
     const x = ix * BLOCK - cam.x + W / 2;
-    tileWorld("marciapiede", x - roadW / 2 - 18, 0, roadW + 36, H, 130);
+    tileWorld("marciapiede", x - roadW / 2 - 18, -(((cam.y % 130) + 130) % 130) - 130, roadW + 36, H + 260, 130);
     if (!tileWorld("asfalto", x - roadW / 2, -((cam.y % 260 + 260) % 260), roadW, H + 260, 260)) {
       ctx.fillStyle = "#333338"; ctx.fillRect(x - roadW / 2, 0, roadW, H);
     }
@@ -620,7 +620,7 @@ function drawMungivacca() {
   }
   for (let iy = iy0; iy < iy0 + H / BLOCK + 3; iy++) {
     const y = iy * BLOCK - cam.y + H / 2;
-    tileWorld("marciapiede", 0, y - roadW / 2 - 18, W, roadW + 36, 130);
+    tileWorld("marciapiede", -(((cam.x % 130) + 130) % 130) - 130, y - roadW / 2 - 18, W + 260, roadW + 36, 130);
     if (mondoReady) {
       const off = -((cam.x % 260 + 260) % 260);
       for (let tx = off - 260; tx < W + 260; tx += 260)
@@ -633,10 +633,15 @@ function drawMungivacca() {
   for (let ix = ix0; ix < ix0 + W / BLOCK + 3; ix++) for (let iy = iy0; iy < iy0 + H / BLOCK + 3; iy++) {
     const x = ix * BLOCK - cam.x + W / 2, y = iy * BLOCK - cam.y + H / 2;
     // attraversamenti: strisce perpendicolari al senso di marcia, su tutti e 4 i lati
-    drawWorld("strisce", x - 78, y - roadW / 2 - 44, 156, 42);
-    drawWorld("strisce", x - 78, y + roadW / 2 + 2, 156, 42);
-    drawWorld("strisce", x - roadW / 2 - 44, y - 78, 42, 156, Math.PI / 2);
-    drawWorld("strisce", x + roadW / 2 + 2, y - 78, 42, 156, Math.PI / 2);
+    ctx.fillStyle = "rgba(245,240,228,.88)";
+    for (let k = 0; k < 6; k++) {
+      const bx = x - roadW / 2 + 10 + k * 27;
+      ctx.fillRect(bx, y - roadW / 2 - 46, 16, 42);
+      ctx.fillRect(bx, y + roadW / 2 + 4, 16, 42);
+      const by = y - roadW / 2 + 10 + k * 27;
+      ctx.fillRect(x - roadW / 2 - 46, by, 42, 16);
+      ctx.fillRect(x + roadW / 2 + 4, by, 42, 16);
+    }
     drawTrafficLight(x + roadW / 2 + 16, y + roadW / 2 + 30, lightStateAt(ix, iy, elapsed || 0));
   }
   // Velo notturno della Vigilia
